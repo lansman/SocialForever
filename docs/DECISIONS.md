@@ -2,6 +2,10 @@
 
 **Human creative:** Babuni
 
+## Short party visits
+
+Brief layer transfers can trigger repeated rating prompts. The local threshold applies individually, so a conversation still gives me a chance to leave a note about the player who spoke.
+
 ## Approach found in source
 
 It seeks familiarity rather than a constant automated nameplate layer; it works with nameplates switched off, preserves account-wide encounter history and offers subjective personal marks. Shared marks require caution in social presentation.

@@ -1,5 +1,6 @@
 function wipe(t) for k in pairs(t) do t[k]=nil end end
-function GetTime() return 1000 end
+local now = 1000
+function GetTime() return now end
 function GetRealmName() return "ForeverRealm" end
 function GetNormalizedRealmName() return "ForeverRealm" end
 local connected = {}
@@ -11,7 +12,8 @@ function UnitClass() return "Warrior","WARRIOR" end
 function UnitRace() return "Human","Human" end
 function InCombatLockdown() return false end
 function IsInRaid() return false end
-function IsInGroup() return true end
+local grouped = true
+function IsInGroup() return grouped end
 C_Timer = {
     After = function() end,
     NewTicker = function() return { Cancel = function() end } end,
@@ -128,6 +130,7 @@ Group.RefreshRoster()
 assertEqual(shown, 0, "a disconnect opened the rating window")
 assertTrue(hasKey(S.lastMembers, "Cara-Dell"), "a disconnected member was forgotten while still in the party")
 
+now = now + 10
 party.party2 = nil
 resetPopup()
 Group.RefreshRoster()
@@ -136,3 +139,71 @@ assertEqual(rated[1], "Cara Dell", "rating window named the wrong person")
 assertTrue(not hasKey(rated, "Unknown"), "rating window included Unknown")
 
 print("PASS: group fill and disconnect do not rate someone still in the party")
+
+local registered, onEvent = {}, nil
+function CreateFrame()
+    return {
+        RegisterEvent = function(_, name) registered[name] = true end,
+        SetScript = function(_, _, callback) onEvent = callback end,
+    }
+end
+for _, method in ipairs({"BuildMain", "BuildMinimapButton", "BuildMenu", "BuildPopup"}) do
+    SF.UI[method] = function() end
+end
+SlashCmdList = {}
+dofile("Events.lua")
+local function chat(event, author, guid)
+    if registered[event] then
+        onEvent(nil, event, "hello", author, nil, nil, nil, nil, nil, nil, nil, nil, nil, guid)
+    end
+end
+local function leave()
+    grouped = false
+    party = {}
+    resetPopup()
+    Group.RefreshRoster()
+end
+local function join(members)
+    grouped = true
+    party = members
+    Group.RefreshRoster()
+end
+leave()
+assertEqual(#rated, 3, "members at the ten second threshold should qualify")
+join({ party1 = {"Short", "Visit"} })
+now = now + 9.9
+chat("CHAT_MSG_WHISPER", "Other Player")
+chat("CHAT_MSG_WHISPER_INFORM", "Short Visit")
+leave()
+assertEqual(shown, 0, "short silent visit should not prompt")
+assertEqual(SF.db.players["Short-Visit"].groups, 1, "short visit should count in history")
+
+join({ party1 = {"Early", "Join"} })
+now = now + 10
+party.party2 = {"Party", "Speaker"}
+party.party3 = {"Quiet", "Join"}
+party.party4 = {"Direct", "Sender"}
+Group.RefreshRoster()
+function UnitGUID(unit)
+    if unit == "party4" then return "Player-42" end
+end
+chat("CHAT_MSG_PARTY_LEADER", "Party Speaker")
+chat("CHAT_MSG_WHISPER", "Alias", "Player-42")
+leave()
+assertEqual(#rated, 3, "mixed party should have three eligible members")
+assertTrue(hasKey(rated,"Early Join") and hasKey(rated,"Party Speaker") and hasKey(rated,"Direct Sender"),
+    "wrong members selected")
+join({ party1 = {"Party", "Speaker"} })
+leave()
+assertEqual(shown, 0, "rejoin must reset previous speech and time")
+for _, event in ipairs({"CHAT_MSG_PARTY", "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER", "CHAT_MSG_WHISPER"}) do
+    join({party1 = {"Party", "Speaker"}})
+    chat(event, "Party Speaker")
+    leave()
+    assertEqual(shown, 1, event .. " must qualify on a fresh visit")
+end
+SF.db.ratingMinSeconds = 0
+join({party1 = {"Quiet", "Join"}})
+leave()
+assertEqual(shown, 1, "zero must disable duration filtering")
+print("PASS: per-visit duration, group chat, incoming whispers, zero and repeat visits")

@@ -174,6 +174,8 @@ When a party ends, or when someone leaves your party, Social Forever can ask:
 
 Filling the last open slot does not ask. The game can call that new person Unknown for a moment, and that is not someone leaving. Someone going offline while they are still in the party does not ask either. The window opens when they actually leave the group.
 
+The gear menu's **Party rating threshold** sets the minimum visit in seconds (0–120, default 10). A player who writes in party chat or whispers you during that visit still appears when they leave. Set the threshold to 0 to rate everyone. Short visits still count toward grouping history.
+
 Each player can be rated:
 
 - **Again**
@@ -233,6 +235,8 @@ During combat the window keeps the same rows. A new mouseover can show up on tha
 Social Forever does not enable nameplates or use `/who` to build the list. Forever's protected Combat Log text is not parsed; post-combat combat discovery uses the built-in Damage Meter when available.
 
 ## Window and settings
+
+Left-click the minimap button to toggle the panel or right-click it to open Settings. Drag it around the minimap to move it. Under **Panel visibility**, choose always visible, manual only, or automatic hiding in the situations you select.
 
 The window normally sits above the chat frame.
 

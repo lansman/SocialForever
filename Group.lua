@@ -145,7 +145,58 @@ function Group.GroupState()
     return "solo"
 end
 
+-- Only the current party can contribute to a future rating. Chat text is never stored.
+local visits = {}
+
+local function observe(key, now)
+    for _, visit in ipairs(visits) do
+        if visit.key == key then return visit end
+    end
+    local visit = { key = key, joined = now }
+    visits[#visits + 1] = visit
+    return visit
+end
+
+function Group.NotePartyMessage(author, guid)
+    if Group.GroupState() ~= "party" then return end
+    guid = Util.PlainString(guid)
+    local sender = Util.MakeKey(author)
+    for i = 1, 4 do
+        local unit = "party" .. i
+        local key = Util.UnitIdentity(unit)
+        if key then
+            local unitGuid
+            if guid and UnitGUID then
+                local ok, value = pcall(UnitGUID, unit)
+                unitGuid = ok and Util.PlainString(value)
+            end
+            if (unitGuid and unitGuid == guid)
+                or (not unitGuid and sender and Util.SameKey(sender, key)) then
+                observe(key, GetTime()).spoke = true
+                return
+            end
+        end
+    end
+end
+
+local function rateDepartures(still, now)
+    local eligible = {}
+    for i = #visits, 1, -1 do
+        local visit = visits[i]
+        if not still[visit.key] then
+            if visit.spoke or now - visit.joined >= SF.db.ratingMinSeconds then
+                table.insert(eligible, 1, visit.key)
+            end
+            table.remove(visits, i)
+        end
+    end
+    if #eligible > 0 then
+        Group.ShowRatePopup(eligible)
+    end
+end
+
 function Group.EndPartySession()
+    wipe(visits)
     SF.db.partyId = nil
     SF.db.partyCounted = nil
 end
@@ -203,14 +254,6 @@ function Group.ShowRatePopup(members)
     if #list == 0 then
         return
     end
-    local sig = table.concat(list, "|")
-    local now = GetTime()
-    if sig == S.lastPopupSig and now - S.lastPopupAt < 3 then
-        return
-    end
-    S.lastPopupSig = sig
-    S.lastPopupAt = now
-
     S.popup.title:SetText(#list == 1 and "How was this player?" or "How was this group?")
     for i = 1, 4 do
         local row = S.popup.rows[i]
@@ -252,6 +295,10 @@ function Group.RefreshRoster()
     end
     if state == "party" then
         local members, pending = Group.PartyKeys()
+        local now = GetTime()
+        for _, key in ipairs(members) do
+            observe(key, now)
+        end
         if pending then
             -- Do not diff this roster. The slot is still occupied: the new
             -- person may still be Unknown, or an offline member's name cannot
@@ -260,23 +307,15 @@ function Group.RefreshRoster()
             return
         end
         Group.NoteGroupButtons(members)
-        if S.wasParty then
-            local still = {}
-            for _, key in ipairs(members) do
-                still[key] = true
-            end
-            local left = {}
-            for _, key in ipairs(S.lastMembers) do
-                if not still[key] and not Util.IsPlaceholderName(key) then
-                    left[#left + 1] = key
-                end
-            end
-            if #left > 0 then
-                Group.ShowRatePopup(left)
-            end
+        local still = {}
+        for _, key in ipairs(members) do
+            still[key] = true
         end
+        rateDepartures(still, now)
         if #members > 0 then
             Group.NoteMembers(members)
+        else
+            S.lastMembers = {}
         end
         S.wasParty = true
         Detection.Publish()
@@ -286,19 +325,15 @@ function Group.RefreshRoster()
         Group.NoteGroupButtons({})
     end
     if not S.armed then
+        wipe(visits)
         return
     end
-    if S.wasParty and state == "solo" then
-        local members = Group.CopyMembers(S.lastMembers)
-        S.wasParty = false
-        S.lastMembers = {}
-        Group.EndPartySession()
-        Group.ShowRatePopup(members)
-    else
-        S.wasParty = false
-        S.lastMembers = {}
-        Group.EndPartySession()
+    if state == "solo" then
+        rateDepartures({}, GetTime())
     end
+    S.wasParty = false
+    S.lastMembers = {}
+    Group.EndPartySession()
     Detection.Publish()
 end
 

@@ -2,6 +2,10 @@
 
 **Human creative:** Babuni
 
+## Short party visits
+
+In this local customization, Codex (GPT-6) implemented the requested threshold and chat exception. Lua mock tests covered short visits, eligible speakers, repeated joins and the exact duration boundary.
+
 ## Retrospective reconstruction — 2026-10-26
 
 SocialForever grew from a simple social problem: familiar people can remain strangely anonymous when playing with nameplates switched off. For me, the addon is meant to make recurring encounters easier to notice, target, invite and remember without turning the world into a permanent scanning overlay. The repository shows how that idea became a seven-module implementation covering proximity signals, encounter persistence, party ratings, sharing and list display.

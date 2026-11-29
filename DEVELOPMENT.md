@@ -5,6 +5,10 @@ Social Forever, by Babunigaming. Newest step first.
 When a change ships, add it at the top. Keep the note about what the player can see, and why it was made.
 
 
+## Party rating threshold
+
+Roster updates track time per member. Incoming party, instance-party and whisper events mark the current visit. The departure filter consumes each visit once and retains no message text.
+
 ## 0.4.11-beta — 2026-11-13
 
 - Babuni asked to tag and publish the rating-window fixes. The tag is `v0.4.11-beta`. Filling the last party slot, and a member going offline, no longer open **How was this player?** The window opens when someone actually leaves, or when the party ends.

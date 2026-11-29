@@ -2,7 +2,10 @@
 
 ## Unreleased
 
+- Add a configurable minimum party duration for rating prompts (10 seconds by default). Party messages and incoming whispers from that player qualify shorter visits.
+
 - Add a Familiar thoughts setting to mute familiar-player chat messages.
+- Add a draggable minimap button and configurable panel visibility for resting areas, flights, and PvP instances.
 
 ## 0.4.11-beta — 2026-11-13
 
