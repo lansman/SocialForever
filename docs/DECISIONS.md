@@ -2,6 +2,11 @@
 
 **Human creative:** Babuni
 
+## Local update resilience — 2026-11-11
+
+- **Keep upstream fixes:** When the published 0.4.10 package replaced the local build, the local presentation controls were ported onto 0.4.10 rather than reinstalling the older base.
+- **Gray thoughts are presentation:** `recognitionThoughts = false` suppresses only the “I've seen this … before” line. Nearby detection, familiarity and memory remain active.
+
 ## Approach found in source
 
 It seeks familiarity rather than a constant automated nameplate layer; it works with nameplates switched off, preserves account-wide encounter history and offers subjective personal marks. Shared marks require caution in social presentation.

@@ -2,6 +2,10 @@
 
 Social Forever, by Babunigaming. Newest step first.
 
+## 2026-11-11 — Local controls restored over upstream 0.4.10
+
+The published 0.4.10 update replaced the local visibility and familiar-thought files. The local controls were ported onto the new upstream base instead of restoring the older code wholesale, so the upstream combat, identity, buff-caster and performance corrections remain. Automated checks cover the merged source; live Forever behavior still requires a reload and in-game observation.
+
 When a change ships, add it at the top. Keep the note about what the player can see, and why it was made.
 
 

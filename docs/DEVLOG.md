@@ -2,6 +2,10 @@
 
 **Human creative:** Babuni
 
+## 2026-11-11 — Keeping the quiet option through an update
+
+An official addon update replaced the local controls and the gray familiar-player thought returned. The saved preference was still Off; only the code that honored it had disappeared. AI assistance ported the visibility, minimap and quiet-thought changes onto the published 0.4.10 source instead of rolling back its newer fixes. Mock and syntax checks can verify the merge, while the actual disappearance of the chat line remains an in-game reload check.
+
 ## Retrospective reconstruction — 2026-10-26
 
 SocialForever grew from a simple social problem: familiar people can remain strangely anonymous when playing with nameplates switched off. For me, the addon is meant to make recurring encounters easier to notice, target, invite and remember without turning the world into a permanent scanning overlay. The repository shows how that idea became a seven-module implementation covering proximity signals, encounter persistence, party ratings, sharing and list display.
