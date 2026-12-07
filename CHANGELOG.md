@@ -1,7 +1,6 @@
 # Social Forever — Changelog
 
 ## Unreleased
-
 ### Fixed — party rating after a world transition (2026-11-20)
 - Leaving a party during the short login/world-transition guard no longer loses the **How was this group?** window. When rating prompts re-arm, Social Forever immediately rechecks the current roster and asks once if the party ended while prompts were paused.
 
