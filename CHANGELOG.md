@@ -1,7 +1,6 @@
 # Social Forever — Changelog
 
 ## Unreleased
-
 - Add a Familiar thoughts setting that mutes new messages and cancels thoughts already delayed or waiting for combat to end.
 
 ### Changed — documentation moved into `docs/` (2026-11-19)
